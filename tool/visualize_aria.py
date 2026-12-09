@@ -39,7 +39,7 @@ def log_covision_object(object_file: str, T_world_object: SE3) -> None:
         "world/object",
         rr.Asset3D(path=object_file, media_type=rr.MediaType.GLB),
         ToTransform3D(T_world_object, False),
-        timeless=True,
+        static=True,
     )
 
 
@@ -53,7 +53,7 @@ def log_point_clouds(points_file) -> None:
     rr.log(
         "world/points",
         rr.Points3D(point_positions, radii=0.006),
-        timeless=True,
+        static=True,
     )
 
 
@@ -72,7 +72,7 @@ def log_rgb_camera_calibration(
                 rgb_camera_calibration.get_focal_lengths()[0] / down_sampling_factor
             ),
         ),
-        timeless=True,
+        static=True,
     )
 
 
@@ -110,7 +110,7 @@ def log_RGB_image(
 
 def main(args):
     rr.init("DTC Data Viewer", spawn=True)
-    rr.log("world", rr.ViewCoordinates.RIGHT_HAND_Z_UP, timeless=True)
+    rr.log("world", rr.ViewCoordinates.RIGHT_HAND_Z_UP, static=True)
 
     object_pose_file = os.path.join(args.sequence_folder, "object_pose.json")
 
@@ -163,8 +163,8 @@ def main(args):
         device_time_ns = data.get_time_ns(TimeDomain.DEVICE_TIME) - int(
             last_rgb_camera_calib.get_time_offset_sec_device_camera() * 1e9
         )
-        rr.set_time_nanos("device_time", device_time_ns)
-        rr.set_time_sequence("timestamp", device_time_ns)
+        rr.set_time("device_time", timestamp=np.datetime64(device_time_ns, "ns"))
+        rr.set_time("timestamp", sequence=device_time_ns)
         progress_bar.update(1)
 
         log_camera_pose(
